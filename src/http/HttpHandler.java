@@ -4,6 +4,7 @@ import context.ServerContext;
 import http.endpoint.HttpEndpoint;
 import http.router.RouteManager;
 import server.ClientConnection;
+import server.ConnectionState;
 
 public class HttpHandler {
 
@@ -19,31 +20,32 @@ public class HttpHandler {
                        ServerContext context) {
 
         this.connection = connection;
-
         this.parser = new HttpParser();
-
         this.routeManager = context.getRouteManager();
-
         this.responseWriter = new HttpResponseWriter();
 
     }
 
     public void handle() throws Exception {
 
-        System.out.println("http request handling started");
-        // Parse Request
+        System.out.println("HTTP request handling started");
+
         HttpRequest request =
                 parser.parse(connection.getInputStream());
 
-        System.out.println("http request parsed successfully");
-        //System.out.println(request.getMethod() +" " + request.getPath()+" "+request.getQueryParam());
-
         if (request == null) {
-            System.out.println("http request is null");
+
+            System.out.println("Client disconnected.");
+
+            connection.setState(ConnectionState.CLOSED);
+
             return;
+
         }
 
-        // Find Endpoint
+        System.out.println("HTTP request parsed successfully");
+        System.out.println(request.getMethod() + " " + request.getPath());
+
         HttpEndpoint endpoint =
                 routeManager.find(
                         request.getMethod(),
@@ -52,28 +54,45 @@ public class HttpHandler {
 
         HttpResponse response;
 
-
-
-        // Execute Endpoint
         if (endpoint == null) {
-            System.out.println("endpoint is null");
-            response = build404Response();
 
+            System.out.println("Endpoint not found.");
+
+            response = build404Response();
 
         } else {
 
             response =
-                    endpoint.execute(request, connection);
-
-            System.out.println(response.getBody());
+                    endpoint.execute(
+                            request,
+                            connection
+                    );
 
         }
 
-        // Send Response
+        System.out.println("Status : " + response.getStatusCode());
+
+        response.getHeaders().forEach((k,v)->
+                System.out.println(k + " : " + v));
+
         responseWriter.write(
                 response,
                 connection.getOutputStream()
         );
+
+        if (response.isProtocolUpgrade()) {
+
+            connection.setState(ConnectionState.WEBSOCKET);
+
+            System.out.println("Connection upgraded to WebSocket.");
+
+        } else {
+
+            // For now our HTTP server handles one request per connection.
+            // Later we can implement HTTP Keep-Alive if we want.
+            connection.setState(ConnectionState.CLOSED);
+
+        }
 
     }
 
@@ -85,7 +104,10 @@ public class HttpHandler {
 
         response.setStatusMessage("Not Found");
 
-        response.addHeader("Content-Type", "text/plain");
+        response.addHeader(
+                "Content-Type",
+                "text/plain"
+        );
 
         response.setBody("404 Not Found");
 

@@ -1,5 +1,6 @@
 package http;
 
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -11,6 +12,10 @@ public class HttpResponse {
 
     private String body;
 
+    // Used to notify HttpHandler that this response upgrades
+    // the connection to another protocol (WebSocket).
+    private boolean protocolUpgrade;
+
     private final Map<String, String> headers;
 
     public HttpResponse() {
@@ -18,6 +23,8 @@ public class HttpResponse {
         headers = new HashMap<>();
 
     }
+
+    // ---------------- Status ----------------
 
     public int getStatusCode() {
         return statusCode;
@@ -35,6 +42,8 @@ public class HttpResponse {
         this.statusMessage = statusMessage;
     }
 
+    // ---------------- Body ----------------
+
     public String getBody() {
         return body;
     }
@@ -43,10 +52,20 @@ public class HttpResponse {
 
         this.body = body;
 
-        addHeader("Content-Length",
-                String.valueOf(body.getBytes().length));
+        if (body != null) {
+
+            addHeader(
+                    "Content-Length",
+                    String.valueOf(
+                            body.getBytes(StandardCharsets.UTF_8).length
+                    )
+            );
+
+        }
 
     }
+
+    // ---------------- Headers ----------------
 
     public void addHeader(String key, String value) {
 
@@ -54,9 +73,29 @@ public class HttpResponse {
 
     }
 
+    public String getHeader(String key) {
+
+        return headers.get(key);
+
+    }
+
     public Map<String, String> getHeaders() {
 
         return headers;
+
+    }
+
+    // ---------------- Protocol Upgrade ----------------
+
+    public boolean isProtocolUpgrade() {
+
+        return protocolUpgrade;
+
+    }
+
+    public void setProtocolUpgrade(boolean protocolUpgrade) {
+
+        this.protocolUpgrade = protocolUpgrade;
 
     }
 

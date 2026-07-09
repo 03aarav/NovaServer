@@ -11,6 +11,7 @@ public class ProtocolDispatcher {
     private final ClientConnection connection;
 
     private final HttpHandler httpHandler;
+    private  final WebSocketHandler webSocketHandler;
 
 
 
@@ -22,7 +23,7 @@ public class ProtocolDispatcher {
         this.httpHandler =
                 new HttpHandler(connection, context);
 
-
+        this.webSocketHandler = new WebSocketHandler();
 
     }
 
@@ -38,7 +39,7 @@ public class ProtocolDispatcher {
 
                     case HTTP -> httpHandler.handle();
 
-                    //case WEBSOCKET -> webSocketHandler.handle();
+                    case WEBSOCKET -> webSocketHandler.handle();
 
                     case CLOSED -> {
                         return;
