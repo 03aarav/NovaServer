@@ -17,7 +17,7 @@ public class WebSocketServer {
 
     public WebSocketServer(int port, ServerContext servercontext) {
         this.port = port;
-        this.connectionManager = new ConnectionManager();
+        this.connectionManager = servercontext.getConnectionManager();
         this.connectionExecutor = new ConnectionExecutor(servercontext);
         this.serverContext = servercontext;
 
@@ -27,7 +27,10 @@ public class WebSocketServer {
 
         try {
 
-            serverSocket = new ServerSocket(port);
+            serverSocket = new ServerSocket(port,1024);
+
+
+
 
             System.out.println("==================================");
             System.out.println("WebSocket Server Started");
@@ -36,6 +39,7 @@ public class WebSocketServer {
 
             while (true) {
                 Socket socket = serverSocket.accept();
+                socket.setSoTimeout(1000);
                 System.out.println("New TCP Connection Accepted");
                 ClientConnection clientConnection = new ClientConnection(socket);
                 connectionManager.register(clientConnection);

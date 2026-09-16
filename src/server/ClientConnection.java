@@ -101,4 +101,9 @@ public class ClientConnection {
     public void setState(ConnectionState state) {
         this.state = state;
     }
+
+    public void close() throws IOException {
+        state = ConnectionState.CLOSED;
+        socket.close();
+    }
 }

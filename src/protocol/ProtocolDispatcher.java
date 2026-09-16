@@ -6,6 +6,8 @@ import server.ClientConnection;
 import server.ConnectionState;
 import websocket.WebSocketHandler;
 
+import java.io.IOException;
+
 public class ProtocolDispatcher {
 
     private final ClientConnection connection;
@@ -27,7 +29,7 @@ public class ProtocolDispatcher {
 
     }
 
-    public void start() {
+    public void start() throws IOException {
 
         System.out.println("Execution started");
 
@@ -51,7 +53,7 @@ public class ProtocolDispatcher {
 
                 e.printStackTrace();
 
-                connection.setState(ConnectionState.CLOSED);
+                connection.close();
 
             }
 

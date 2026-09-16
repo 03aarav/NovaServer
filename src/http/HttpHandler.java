@@ -77,6 +77,7 @@ public class HttpHandler {
 
         responseWriter.write(
                 response,
+
                 connection.getOutputStream()
         );
 
@@ -85,12 +86,6 @@ public class HttpHandler {
             connection.setState(ConnectionState.WEBSOCKET);
 
             System.out.println("Connection upgraded to WebSocket.");
-
-        } else {
-
-            // For now our HTTP server handles one request per connection.
-            // Later we can implement HTTP Keep-Alive if we want.
-            connection.setState(ConnectionState.CLOSED);
 
         }
 

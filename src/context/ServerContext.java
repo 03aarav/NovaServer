@@ -6,11 +6,11 @@ import http.router.RouteManager;
 
 public class ServerContext {
 
-    // HTTP
+
 
     private final RouteManager routeManager;
 
-    // Connection
+
 
     private final ConnectionManager connectionManager;
 
